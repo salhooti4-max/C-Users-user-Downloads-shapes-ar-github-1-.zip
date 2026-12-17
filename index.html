@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#7B4FE0">
+  <title>عالم الأشكال بالواقع المعزز</title>
+  <meta name="claude:search" content="لعبة تعليمية عربية للأطفال بالواقع المعزز لتعلّم الدائرة والمربع والمستطيل. يوجّه الطفل كاميرا الهاتف نحو بطاقة مطبوعة فيظهر شكل مجسّم يضغط عليه ليعدّ أضلاعه ورؤوسه، مع بومة مرشدة وألعاب وتقييم نهائي وشهادة. ألوان مبهجة وواجهة من اليمين إلى اليسار.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='30' cy='35' r='22' fill='%23FF6B6B'/%3E%3Crect x='55' y='15' width='38' height='38' fill='%234DA3FF'/%3E%3Crect x='12' y='65' width='76' height='28' fill='%234CC76A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "./three.module.js",
+      "three/addons/renderers/CSS3DRenderer.js": "./CSS3DRenderer.js"
+  } }
+  </script>
+</head>
+<body data-screen="home">
+  <div class="sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" aria-label="رجوع">➜</button>
+    <h1 id="top-title">عالم الأشكال</h1>
+    <div class="top-actions">
+      <div class="stars-pill" id="star-count" title="نجومك">⭐ <b>٠</b></div>
+      <button class="icon-btn" id="btn-mute" aria-label="الصوت">🔊</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ===== صفحة البداية ===== -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="hero-shapes" aria-hidden="true">
+          <div class="hs hs-circle"></div><div class="hs hs-square"></div><div class="hs hs-rect"></div>
+        </div>
+        <h2 class="hero-title">التعرّف على الأشكال المستوية</h2>
+        <p class="hero-sub">الدائرة • المربع • المستطيل</p>
+      </div>
+      <div class="menu">
+        <button class="big-btn btn-coral" data-go="learn"><span class="bi">📷</span><span><b>تعلّم بالواقع المعزز</b><small>وجّه الكاميرا نحو البطاقة</small></span></button>
+        <button class="big-btn btn-sky" data-go="games"><span class="bi">🎮</span><span><b>الألعاب</b><small>أربعة أنشطة ممتعة</small></span></button>
+        <button class="big-btn btn-grape" data-go="quiz"><span class="bi">🏆</span><span><b>التقييم النهائي</b><small>اختبر نفسك واحصل على شهادة</small></span></button>
+        <a class="big-btn btn-sun" href="cards.html" target="_blank" rel="noopener"><span class="bi">🖨️</span><span><b>بطاقات الطباعة</b><small>اطبع البطاقات وملصق رمز QR</small></span></a>
+      </div>
+      <div class="goals">
+        <h3>🎯 ماذا سنتعلم؟</h3>
+        <p><b>٣٫١</b> عدّ الأضلاع المستقيمة المكوّنة للشكل المستوي.</p>
+        <p><b>٣٫٢</b> تحديد نقاط التقاء الأضلاع وعدّ الرؤوس، والتفريق بين الدائرة والمربع والمستطيل.</p>
+      </div>
+    </section>
+
+    <!-- ===== صفحة التعليم (الواقع المعزز) ===== -->
+    <section class="screen" id="screen-learn">
+      <div class="stage" id="learn-stage">
+        <div class="ar-host" id="ar-host"></div>
+        <div class="viewer-host" id="learn-viewer"></div>
+
+        <!-- اختيار طريقة التعلم -->
+        <div class="overlay-card" id="learn-start">
+          <div class="oc-inner">
+            <h2>كيف تريد أن تتعلّم؟</h2>
+            <button class="big-btn btn-coral" id="btn-start-ar"><span class="bi">📷</span><span><b>الواقع المعزز</b><small>استخدم كاميرا الهاتف مع البطاقات</small></span></button>
+            <button class="big-btn btn-sky" id="btn-start-3d"><span class="bi">🧊</span><span><b>بدون كاميرا</b><small>شاهد الأشكال المجسّمة على الشاشة</small></span></button>
+            <p class="note" id="ar-note"></p>
+          </div>
+        </div>
+
+        <!-- إرشاد المسح -->
+        <div class="scan-hint hidden" id="scan-hint">
+          <div class="scan-frame"><span></span><span></span><span></span><span></span><i class="scan-line"></i></div>
+          <p>وجّه الكاميرا نحو إحدى البطاقات</p>
+          <div class="scan-cards">
+            <img src="circle.png" alt="بطاقة الدائرة"><img src="square.png" alt="بطاقة المربع"><img src="rectangle.png" alt="بطاقة المستطيل">
+          </div>
+        </div>
+        <div class="loading hidden" id="ar-loading"><div class="spinner"></div><p>جارٍ تشغيل الكاميرا…</p></div>
+
+        <!-- أدوات النشاط -->
+        <div class="learn-ui hidden" id="learn-ui">
+          <div class="modes" role="tablist">
+            <button class="mode active" data-mode="explore">👆 استكشف</button>
+            <button class="mode" data-mode="edges">📏 عُدّ الأضلاع</button>
+            <button class="mode" data-mode="vertices">🔴 عُدّ الرؤوس</button>
+          </div>
+          <div class="counter hidden" id="counter"><span id="counter-label">الأضلاع</span><b id="counter-num">٠</b><button class="mini-btn" id="btn-reset">↺ أعد العدّ</button></div>
+          <div class="found-chip hidden" id="found-chip">✨ اضغط على الشكل!</div>
+
+          <div class="shape-tabs hidden" id="shape-tabs">
+            <button data-shape="circle">⚪ دائرة</button><button data-shape="square" class="active">◻️ مربع</button><button data-shape="rectangle">▭ مستطيل</button>
+          </div>
+
+          <div class="info-card hidden" id="info-card">
+            <button class="close-x" id="info-close" aria-label="إغلاق">✕</button>
+            <div class="ic-head"><div class="ic-icon" id="ic-icon"></div><h3 id="ic-name">المربع</h3><button class="speak-btn" id="ic-speak" aria-label="استمع">🔊</button></div>
+            <div class="ic-stats">
+              <div class="stat st-sides"><span>📏 الأضلاع المستقيمة</span><b id="ic-sides">٤</b></div>
+              <div class="stat st-verts"><span>🔴 الرؤوس</span><b id="ic-verts">٤</b></div>
+            </div>
+            <p class="ic-fact" id="ic-fact"></p>
+          </div>
+          <button class="summary-btn" id="btn-summary">📋 جدول الخصائص</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== صفحة الألعاب ===== -->
+    <section class="screen" id="screen-games">
+      <h2 class="page-title">🎮 اختر نشاطًا</h2>
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <!-- ===== شاشة اللعب ===== -->
+    <section class="screen" id="screen-play">
+      <div class="play-head">
+        <div class="dots" id="play-dots"></div>
+      </div>
+      <div class="play-body" id="play-body"></div>
+    </section>
+
+    <!-- ===== التقييم النهائي ===== -->
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-body" id="quiz-body"></div>
+    </section>
+  </main>
+
+  <!-- جدول الخصائص -->
+  <div class="modal hidden" id="summary-modal">
+    <div class="modal-box">
+      <h2>📋 خصائص الأشكال</h2>
+      <table class="props">
+        <thead><tr><th>الشكل</th><th>الأضلاع المستقيمة</th><th>الرؤوس</th></tr></thead>
+        <tbody id="props-body"></tbody>
+      </table>
+      <p class="tip">💡 <b>الرأس</b> هو النقطة التي يلتقي عندها ضلعان.</p>
+      <button class="btn btn-grape" data-close>حسنًا</button>
+    </div>
+  </div>
+
+  <!-- الشخصية المرشدة -->
+  <div id="mascot" data-mood="normal">
+    <div class="bubble" role="status" aria-live="polite"></div>
+    <div class="mascot-art" title="نور البومة"></div>
+  </div>
+
+  <div id="toast"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

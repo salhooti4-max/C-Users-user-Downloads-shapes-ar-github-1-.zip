@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تصدير المشروع إلى MyWebAR</title>
+<style>body{font-family:Tahoma,sans-serif;max-width:680px;margin:24px auto;padding:0 16px;line-height:1.8;color:#2B1B4D;background:#F3EEFF}
+input{width:100%;direction:ltr;font:16px Tahoma;padding:10px;border-radius:12px;border:3px solid #CDB9FF}
+button{font:inherit;font-weight:bold;font-size:18px;padding:10px 20px;border-radius:14px;border:0;background:#9B6BFF;color:#fff;margin-top:10px;cursor:pointer}
+.box{background:#fff;border-radius:18px;padding:12px 18px;margin:12px 0}.files img{height:70px;margin:4px;vertical-align:middle}</style></head>
+<body>
+<h2>📦 تصدير «عالم الأشكال» إلى MyWebAR</h2>
+<div class="box">يولّد هذا الملف عالم «مدينة الأشكال» بنفس صيغة MyWebAR (مثل <code>mywebar_project_xxxx.json</code>): المجسّمات الثلاثة تتمايل، وبطاقات المعلومات، والبومة، وأزرار تفتح الألعاب والتقييم.</div>
+<label>رابط موقعك (يُملأ تلقائيًا):</label>
+<input id="base">
+<button id="go">⬇ تنزيل ملف المشروع JSON</button>
+<div class="box files"><b>ملفات المشروع (يمكن رفعها يدويًا إلى MyWebAR):</b><br>
+<img src="title.png"><img src="info_circle.png"><img src="info_square.png"><img src="info_rectangle.png"><img src="owl.png"><img src="btn_games.png"><img src="btn_quiz.png"><br>
+<a href="circle.glb" download>circle.glb</a> • <a href="square.glb" download>square.glb</a> • <a href="rectangle.glb" download>rectangle.glb</a></div>
+<script type="module">
+import { buildWorld } from './world_project.mjs';
+const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+document.getElementById('base').value = base;
+document.getElementById('go').onclick = () => {
+  const json = JSON.stringify(buildWorld(document.getElementById('base').value.trim().replace(/\/?$/, '/'), document.getElementById('base').value.trim().replace(/\/?$/, '/')), null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  a.download = 'mywebar_shapes_land.json'; a.click();
+};
+</script>
+</body></html>

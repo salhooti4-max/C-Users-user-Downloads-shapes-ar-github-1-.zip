@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>إعادة توليد ملف targets.mind</title>
+<style>body{font-family:Tahoma,sans-serif;max-width:640px;margin:30px auto;padding:0 16px;line-height:1.8}button{font:inherit;font-size:18px;padding:8px 18px;border-radius:12px;border:0;background:#9B6BFF;color:#fff}progress{width:100%}</style></head>
+<body>
+<h2>أداة المعلّم: إعادة توليد ملف تتبّع البطاقات</h2>
+<p>استخدمها فقط إذا غيّرت صور البطاقات (circle.png و square.png و rectangle.png). الترتيب مهم: الدائرة، ثم المربع، ثم المستطيل.</p>
+<button id="go">توليد targets.mind</button>
+<p><progress id="pr" max="100" value="0"></progress></p>
+<p id="msg"></p>
+<script type="module">
+import { Compiler } from './mindar-image.prod.js';
+const load = (s) => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = s + '?v=' + Date.now(); });
+document.getElementById('go').onclick = async () => {
+  const msg = document.getElementById('msg');
+  msg.textContent = 'جارٍ التحليل… قد يستغرق دقيقة.';
+  const imgs = await Promise.all(['circle', 'square', 'rectangle'].map((n) => load('./' + n + '.png')));
+  const c = new Compiler();
+  await c.compileImageTargets(imgs, (p) => (document.getElementById('pr').value = p));
+  const blob = new Blob([c.exportData()]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'targets.mind'; a.click();
+  msg.textContent = 'تم! ضع الملف targets.mind في المجلد الرئيسي للمشروع بدل الملف القديم.';
+};
+</script>
+</body></html>
